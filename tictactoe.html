@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicTacToe</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .floating-exit-btn {
+            position: fixed; top: 15px; left: 15px; z-index: 9999;
+            background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(5px);
+            color: white; text-decoration: none; display: flex;
+            align-items: center; gap: 8px; padding: 8px 15px;
+            border-radius: 50px; font-size: 0.8rem; font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); transition: 0.2s;
+        }
+        .floating-exit-btn:active { transform: scale(0.9); background: #ef4444; }
+
+        :root { --primary: #1D88E2; --warna: #BEBEBE29; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        #app { width: 100%; max-width: 400px; padding: 20px; }
+        .card { background: var(--card); padding: 30px; border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3); text-align: center; }
+        .hidden { display: none; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; font-size: 1rem; }
+        button { width: 100%; padding: 12px; cursor: pointer; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; margin-top: 10px; transition: 0.2s; }
+        button:active { transform: scale(0.98); }
+        .secondary-btn { background: #334155; margin-left: -240px; width: 100px; box-shadow: 1px 2px 5px rgba(0, 0, 0, 1);}
+        .secondary-btn2 { background: #334155; box-shadow: 1px 2px 5px rgba(0, 0, 0, 1); margin-left: -250px; width: 90px}
+        .join-btn { background: #10b981; box-shadow: 1px 5px 5px rgba(0, 0, 0, 1);}
+
+        .scoreboard { display: flex; justify-content: space-between; margin-bottom: 15px; background: #0f172a; padding: 10px 20px; border-radius: 15px; border: 1px solid #334155; }
+        .score-item { text-align: center; }
+        .score-num { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+        .score-label { font-size: 0.7rem; color: #94a3b8; }
+
+        .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+        .cell { aspect-ratio: 1/1; background: #0f172a; border-radius: 16px; display: flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: 800; cursor: pointer; }
+        .status-header { background: #334155; padding: 15px; border-radius: 16px; margin-bottom: 20px; }
+        
+        
+        
+        
+        
+        .akun {
+            box-shadow: 1px 2px 5px rgba(0, 0, 0, 1);
+        }
+        
+        .buat-room {
+            box-shadow: 1px 5px 5px rgba(0, 0, 0, 1);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="login-page" class="card hidden">
+        <h2>Masukkan Nama Kamu</h2>
+        <input type="text" id="login-username" placeholder="Nama Kamu">
+        <button onclick="window.saveName()">Mulai</button>
+    </div>
+
+    <div id="menu-page" class="card hidden">
+        <div style="font-size: 0.8rem; background: var(--warna); padding: 5px; border-radius: 5px; margin-bottom: 10px; margin-left: 100px; margin-right: 100px;" id="display-my-name" class="akun">Halo</div>
+        <button onclick="window.createRoom()" class="buat-room">Buat Room</button>
+        <p style="color: #64748b; font-size: 0.7rem; margin: 15px 0;">ATAU GABUNG</p>
+        <input type="text" id="room-input" placeholder="ID Room">
+        <button onclick="window.joinRoom()" class="join-btn">Gabung</button>
+        <button onclick="window.logout()" class="secondary-btn" style="font-size: 0.6rem; margin-top: 30px;">Keluar Akun</button>
+    </div>
+
+    <div id="game-page" class="card hidden">
+        <div class="scoreboard">
+            <div class="score-item">
+                <div class="score-label" id="p1-name">Player 1</div>
+                <div class="score-num" id="p1-score">0</div>
+            </div>
+            <div style="font-weight: bold; align-self: center;">VS</div>
+            <div class="score-item">
+                <div class="score-label" id="p2-name">Player 2</div>
+                <div class="score-num" id="p2-score">0</div>
+            </div>
+        </div>
+
+        <div class="status-header">
+            <div id="room-id-tag" style="font-size: 0.6rem; color: #94a3b8;">ID: -</div>
+            <div id="turn-status" style="font-size: 0.9rem; font-weight: bold;">Menunggu...</div>
+        </div>
+
+        <div class="board">
+            <div class="cell" onclick="window.makeMove(0)"></div>
+            <div class="cell" onclick="window.makeMove(1)"></div>
+            <div class="cell" onclick="window.makeMove(2)"></div>
+            <div class="cell" onclick="window.makeMove(3)"></div>
+            <div class="cell" onclick="window.makeMove(4)"></div>
+            <div class="cell" onclick="window.makeMove(5)"></div>
+            <div class="cell" onclick="window.makeMove(6)"></div>
+            <div class="cell" onclick="window.makeMove(7)"></div>
+            <div class="cell" onclick="window.makeMove(8)"></div>
+        </div>
+        <button onclick="location.reload()" class="secondary-btn2">Keluar</button>
+    </div>
+    
+    <button id="info-btn" onclick="showTutorial()" style="position: fixed; top: 15px; right: 15px; width: 40px; height: 40px; border-radius: 50%; padding: 0; z-index: 9999; background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: center; align-items: center; font-size: 1.2rem;">
+    ❓
+</button>
+
+</div>
+
+<a href="index.html" class="floating-exit-btn" id="exit-btn">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+    <span>Kembali</span>
+</a>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDuhiV_H2Hh7N-kIjP-6o--H36j5_zEcbY",
+        authDomain: "tictac-1cf2c.firebaseapp.com",
+        databaseURL: "https://tictac-1cf2c-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "tictac-1cf2c",
+        storageBucket: "tictac-1cf2c.firebasestorage.app",
+        messagingSenderId: "905950621440",
+        appId: "1:905950621440:web:0f2978c3804dfcc4e70de5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let myName = localStorage.getItem('p_name') || "";
+    let mySymbol = "";
+    let roomID = "";
+    let isResetting = false;
+
+    // --- FITUR SUARA (SFX) ---
+    const sounds = {
+        tap: new Audio('click.mp3'),
+        draw: new Audio('seri.mp3'),
+        win: new Audio('win.mp3')
+    };
+    function playSfx(name) {
+        sounds[name].currentTime = 0;
+        sounds[name].play().catch(() => {});
+    }
+
+    // --- FITUR COUNTDOWN TIMER (VISUAL) ---
+    const timerDisplay = document.createElement('div');
+    timerDisplay.id = "visual-timer";
+    timerDisplay.style = "font-size: 0.8rem; color: #ff4d4d; margin-top: 5px; font-weight: bold;";
+
+    function init() {
+        if (!myName) document.getElementById('login-page').classList.remove('hidden');
+        else {
+            document.getElementById('display-my-name').innerText = "Nama: " + myName;
+            document.getElementById('menu-page').classList.remove('hidden');
+        }
+    }
+
+    window.saveName = () => {
+        const n = document.getElementById('login-username').value;
+        if(n) { localStorage.setItem('p_name', n); location.reload(); }
+    };
+
+    window.logout = () => { localStorage.removeItem('p_name'); location.reload(); };
+
+    window.createRoom = async () => {
+        roomID = Math.random().toString(36).substring(2, 7).toUpperCase();
+        mySymbol = "X";
+        await set(ref(db, 'rooms/' + roomID), {
+            p1: myName, p2: "", board: Array(9).fill(""), turn: "X", winner: "",
+            score1: 0, score2: 0, lastMoveAt: Date.now()
+        });
+        showGame();
+    };
+
+    window.joinRoom = async () => {
+        roomID = document.getElementById('room-input').value.toUpperCase();
+        const snap = await get(ref(db, 'rooms/' + roomID));
+        if (snap.exists()) {
+            if (snap.val().p2 !== "") return alert("Penuh!");
+            mySymbol = "O";
+            await update(ref(db, 'rooms/' + roomID), { p2: myName, lastMoveAt: Date.now() });
+            showGame();
+        } else alert("ID Salah!");
+    };
+
+    function showGame() {
+    document.getElementById('menu-page').classList.add('hidden');
+    document.getElementById('game-page').classList.remove('hidden');
+    document.getElementById('room-id-tag').innerText = "ID: " + roomID;
+    
+    // Sembunyikan tombol Kembali dan tombol Info
+    const exitBtn = document.getElementById('exit-btn');
+    const infoBtn = document.getElementById('info-btn');
+    if (exitBtn) exitBtn.style.display = 'none';
+    if (infoBtn) infoBtn.style.display = 'none'; // Sembunyikan tanda tanya
+    
+    const header = document.querySelector('.status-header');
+    if (header && !document.getElementById('visual-timer')) header.appendChild(timerDisplay);
+    
+    listenRoom();
+    startAutoSkipLogic();
+}
+
+
+    function listenRoom() {
+        onValue(ref(db, 'rooms/' + roomID), (snapshot) => {
+            const data = snapshot.val();
+            if (!data) return;
+
+            document.getElementById('p1-name').innerText = data.p1;
+            document.getElementById('p2-name').innerText = data.p2 || "Lawan";
+            document.getElementById('p1-score').innerText = data.score1;
+            document.getElementById('p2-score').innerText = data.score2;
+
+            const cells = document.querySelectorAll('.cell');
+            data.board.forEach((val, i) => {
+                cells[i].innerText = val;
+                cells[i].style.color = val === "X" ? "#ff4d4d" : "#00d4ff";
+            });
+
+            // Pantau Suara Menang/Seri
+            if (data.winner && !isResetting) {
+                isResetting = true;
+                data.winner === "draw" ? playSfx('draw') : playSfx('win');
+                
+                Swal.fire({
+                    title: data.winner === "draw" ? "Seri!" : data.winner + " Menang!",
+                    text: "Reset dalam 3 detik...",
+                    icon: data.winner === "draw" ? "info" : "success",
+                    timer: 3000, showConfirmButton: false, toast: true, position: 'top'
+                });
+
+                if (mySymbol === "X") {
+                    setTimeout(async () => {
+                        const nextTurn = Math.random() < 0.5 ? "X" : "O";
+                        await update(ref(db, 'rooms/' + roomID), {
+                            board: Array(9).fill(""), winner: "", turn: nextTurn, lastMoveAt: Date.now()
+                        });
+                        isResetting = false;
+                    }, 3000);
+                } else {
+                    setTimeout(() => { isResetting = false; }, 3200);
+                }
+            } else if (!data.p2) {
+                document.getElementById('turn-status').innerText = "Menunggu Lawan...";
+            } else {
+                document.getElementById('turn-status').innerText = (data.turn === mySymbol) ? "🟢 GILIRAN KAMU" : "🔴 GILIRAN LAWAN";
+            }
+        });
+    }
+
+    window.makeMove = async (i) => {
+        const snap = await get(ref(db, 'rooms/' + roomID));
+        const d = snap.val();
+        if (d.p2 && !d.winner && d.turn === mySymbol && d.board[i] === "") {
+            playSfx('tap');
+            let nB = [...d.board];
+            nB[i] = mySymbol;
+            let w = checkWinner(nB);
+            let upd = { board: nB, turn: mySymbol === "X" ? "O" : "X", lastMoveAt: Date.now() };
+
+            if (w) {
+                if (w === "draw") upd.winner = "draw";
+                else {
+                    upd.winner = (w === "X" ? d.p1 : d.p2);
+                    w === "X" ? upd.score1 = (d.score1 || 0) + 1 : upd.score2 = (d.score2 || 0) + 1;
+                }
+            }
+            await update(ref(db, 'rooms/' + roomID), upd);
+        }
+    };
+
+    function startAutoSkipLogic() {
+        setInterval(async () => {
+            const snap = await get(ref(db, 'rooms/' + roomID));
+            const data = snap.val();
+            if (data && data.p2 && !data.winner && data.lastMoveAt) {
+                const diff = Math.floor((Date.now() - data.lastMoveAt) / 1000);
+                const timeLeft = Math.max(0, 40 - diff);
+                
+                // Update Visual Timer
+                timerDisplay.innerText = `Sisa Waktu: ${timeLeft}s`;
+                timerDisplay.style.color = timeLeft <= 10 ? "#facc15" : "#ff4d4d";
+
+                // Auto Skip (Eksekusi oleh Host/P1)
+                if (mySymbol === "X" && timeLeft <= 0) {
+                    const nextTurn = data.turn === "X" ? "O" : "X";
+                    await update(ref(db, 'rooms/' + roomID), { turn: nextTurn, lastMoveAt: Date.now() });
+                    Swal.fire({ title: "Waktu Habis!", text: "Giliran dioper!", icon: "warning", timer: 2000, showConfirmButton: false, toast: true, position: 'top' });
+                }
+            }
+        }, 1000);
+    }
+
+    function checkWinner(b) {
+        const win = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        for (let p of win) {
+            if (b[p[0]] && b[p[0]] === b[p[1]] && b[p[0]] === b[p[2]]) return b[p[0]];
+        }
+        return b.includes("") ? null : "draw";
+    }
+    init();
+    
+    window.showTutorial = () => {
+    Swal.fire({
+        title: 'Cara Bermain',
+        html: `
+            <div style="text-align: left; font-size: 0.9rem;">
+                <ol>
+                    <li><b>Buat Room:</b> Klik buat room dan bagikan ID ke temanmu.</li>
+                    <li><b>Gabung Room:</b> Masukkan ID temanmu lalu klik gabung.</li>
+                    <li><b>Giliran:</b> Klik kotak kosong untuk mengisi simbolmu (X atau O).</li>
+                    <li><b>Waktu:</b> Kamu punya waktu <b>30 detik</b> tiap giliran atau akan di-skip otomatis!</li>
+                    <li><b>Menang:</b> Buat garis lurus (horizontal, vertikal, atau diagonal) untuk menang.</li>
+                </ol>
+            </div>
+        `,
+        icon: 'question',
+        confirmButtonText: 'Paham!',
+        confirmButtonColor: '#1D88E2',
+        background: '#1e293b',
+        color: '#f8fafc'
+    });
+};
+
+</script>
+
+
+
+
+</body>
+</html>

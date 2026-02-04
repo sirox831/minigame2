@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Games</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #007bff;
+            --accent: #10b981;
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* GRID SISTEM */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 kolom di HP */
+            gap: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        /* KARTU GAME */
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+            border: 1px solid #334155;
+            text-decoration: none; /* Supaya link tidak berwarna biru */
+            color: inherit;
+        }
+
+        .game-card:active {
+            transform: scale(0.95);
+        }
+
+        .game-logo {
+            width: 70px;
+            height: 70px;
+            background: var(--bg);
+            border-radius: 15px;
+            margin: 0 auto 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            border: 2px solid var(--primary);
+        }
+
+        .game-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .game-desc {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .play-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        /* KHUSUS GAME YANG AKAN DATANG */
+        .coming-soon {
+            opacity: 0.6;
+            filter: grayscale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Mini Games</h1>
+        <p>Pilih game yang ingin kamu mainkan</p>
+    </header>
+
+    <div class="game-grid">
+        <a href="tictactoe.html" class="game-card">
+            <div class="game-logo">❌</div>
+            <span class="game-title">Tic Tac Toe</span>
+            <span class="game-desc">Multiplayer</span>
+            <button class="play-btn">Mainkan</button>
+        </a>
+
+               <div class="game-card coming-soon">
+            <div class="game-logo">?</div>
+            <span class="game-title">Next Game</span>
+            <span class="game-desc">Coming Soon</span>
+            <button class="play-btn" style="background: #444;">Locked</button>
+        </div>
+
+                <div class="game-card coming-soon">
+            <div class="game-logo">?</div>
+            <span class="game-title">Next Game</span>
+            <span class="game-desc">Coming Soon</span>
+            <button class="play-btn" style="background: #444;">Locked</button>
+        </div>
+
+        <div class="game-card coming-soon">
+            <div class="game-logo">?</div>
+            <span class="game-title">Next Game</span>
+            <span class="game-desc">Coming Soon</span>
+            <button class="play-btn" style="background: #444;">Locked</button>
+        </div>
+    </div>
+
+    <footer style="margin-top: 40px; color: #444; font-size: 0.7rem;">
+        &copy; 2026 Wayy
+    </footer>
+
+</body>
+</html>
